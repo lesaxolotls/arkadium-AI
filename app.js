@@ -19,6 +19,10 @@ const goBtn = document.getElementById('goBtn');
 const stopMoveBtn = document.getElementById('stopMoveBtn');
 const botPosition = document.getElementById('botPosition');
 const movementStatus = document.getElementById('movementStatus');
+const playerList = document.getElementById('playerList');
+const playerCount = document.getElementById('playerCount');
+const serverMessage = document.getElementById('serverMessage');
+const sendServerMessageBtn = document.getElementById('sendServerMessageBtn');
 
 let recognition = null;
 let listening = false;
@@ -52,6 +56,9 @@ async function refreshStatus() {
   try {
     const data = await api('/api/status');
     const connected = data.bot.connected;
+    const players = Array.isArray(data.bot.players) ? data.bot.players : [];
+    playerCount.textContent = String(players.length);
+    playerList.textContent = players.length ? players.join(' · ') : 'Aucun autre joueur connecté';
     botState.textContent = connected ? 'Connecté : ' + data.bot.username : data.bot.state === 'connecting' ? 'Connexion en cours…' : 'Déconnecté';
     botDot.classList.toggle('online', connected);
     connectBtn.disabled = connected || data.bot.state === 'connecting';
@@ -68,6 +75,7 @@ async function refreshStatus() {
     followBtn.disabled = !ready;
     goBtn.disabled = !ready;
     stopMoveBtn.disabled = !ready;
+    sendServerMessageBtn.disabled = !connected;
     if (data.bot.error && !connected) botState.title = data.bot.error;
   } catch {
     botState.textContent = 'Backend non démarré';
@@ -76,6 +84,9 @@ async function refreshStatus() {
     followBtn.disabled = true;
     goBtn.disabled = true;
     stopMoveBtn.disabled = true;
+    sendServerMessageBtn.disabled = true;
+    playerList.textContent = 'Backend indisponible';
+    playerCount.textContent = '0';
     aiStatus.textContent = 'Lance le serveur avec npm start';
     botPosition.textContent = 'Inconnue';
   }
@@ -116,6 +127,28 @@ goBtn.addEventListener('click', () => {
 });
 
 stopMoveBtn.addEventListener('click', () => runMovement('/api/bot/stop', {}));
+
+async function sendMinecraftMessage() {
+  const message = serverMessage.value.trim();
+  if (!message) {
+    movementStatus.textContent = 'Écris un message à envoyer dans Minecraft.';
+    return;
+  }
+  sendServerMessageBtn.disabled = true;
+  try {
+    const data = await api('/api/bot/say', { message });
+    movementStatus.textContent = data.message || 'Message envoyé.';
+    serverMessage.value = '';
+  } catch (error) {
+    movementStatus.textContent = 'Erreur : ' + error.message;
+  } finally {
+    await refreshStatus();
+  }
+}
+sendServerMessageBtn.addEventListener('click', sendMinecraftMessage);
+serverMessage.addEventListener('keydown', event => {
+  if (event.key === 'Enter') sendMinecraftMessage();
+});
 
 connectBtn.addEventListener('click', async () => {
   connectBtn.disabled = true;
