@@ -1,6 +1,7 @@
 require('dotenv').config();
 const express = require('express');
 const path = require('path');
+const { handleMcpPost, handleMcpMethodNotAllowed } = require('./mcp-server');
 const {
   startBot, stopBot, getBotStatus, sendBotMessage,
   followPlayer, gotoPosition, stopMovement
@@ -10,6 +11,11 @@ const app = express();
 const PORT = Number(process.env.PORT || 3000);
 const HOST = process.env.HOST || '127.0.0.1';
 app.use(express.json({ limit: '20kb' }));
+
+// Endpoint MCP distant (Streamable HTTP), protégé par jeton Bearer.
+app.post('/mcp', handleMcpPost);
+app.get('/mcp', handleMcpMethodNotAllowed);
+app.delete('/mcp', handleMcpMethodNotAllowed);
 app.use(express.static(path.join(__dirname, 'public')));
 app.use(express.static(__dirname));
 
