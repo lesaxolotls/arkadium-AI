@@ -1,98 +1,60 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#080b12">
-    <title>Arkadium AI</title>
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080b12">
+  <title>Arkadium AI</title>
+  <link rel="stylesheet" href="style.css">
 </head>
-
 <body>
-
 <div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">A</div>
+      <div>
+        <h1>ARKADIUM AI</h1>
+        <span><i class="status-dot" id="statusDot"></i><span id="status">Assistant IA</span></span>
+      </div>
+    </div>
+    <button id="clearBtn" class="clear-btn">Nouvelle conversation</button>
+  </header>
 
-    <header class="topbar">
-        <div class="brand">
-            <div class="logo">A</div>
+  <main class="workspace">
+    <aside class="minecraft-panel">
+      <div class="panel-title"><span>⛏️</span><div><strong>BOT MINECRAFT</strong><small>Java 1.21.11</small></div></div>
+      <div class="server-address">Arkadium.aternos.me:56280</div>
+      <div class="bot-state"><i class="state-indicator" id="botDot"></i><span id="botState">Déconnecté</span></div>
+      <div class="bot-actions">
+        <button id="connectBtn" class="connect-btn">Connecter le bot</button>
+        <button id="disconnectBtn" class="disconnect-btn" disabled>Déconnecter</button>
+      </div>
+      <p class="panel-help">Le serveur Aternos doit être démarré. Au premier lancement, autorise le compte Microsoft dans le terminal.</p>
+      <div class="command-help"><strong>Commandes en jeu</strong><code>!ia Bonjour !</code><code>!arkadium suis-moi</code><code>!arkadium stop</code></div>
+    </aside>
 
-            <div>
-                <h1>ARKADIUM AI</h1>
-                <span>
-                    <i class="status-dot"></i>
-                    Assistant vocal
-                </span>
-            </div>
-        </div>
-
-        <button id="clearBtn" class="clear-btn">
-            Nouvelle conversation
-        </button>
-    </header>
-
-
-    <main id="chat" class="chat">
-
+    <section class="chat-area">
+      <main id="chat" class="chat">
         <section class="welcome">
-
-            <div class="robot">🤖</div>
-
-            <h2>Bonjour 👋</h2>
-
-            <p>
-                Je suis <strong>Arkadium AI</strong>.<br>
-                Écris-moi ou parle-moi.
-            </p>
-
+          <div class="robot">🤖</div>
+          <h2>Bonjour 👋</h2>
+          <p>Je suis <strong>Arkadium AI</strong>.<br>Je peux discuter avec toi et rejoindre ton serveur Minecraft.</p>
         </section>
-
-    </main>
-
-
-    <section class="input-panel">
-
-        <div id="transcription" class="transcription">
-            Prêt à discuter
-        </div>
-
+      </main>
+      <section class="input-panel">
+        <div id="transcription" class="transcription">Prêt à discuter</div>
         <div class="input-box">
-
-            <button id="micBtn"
-                    class="mic-btn"
-                    aria-label="Parler">
-                🎙️
-            </button>
-
-            <input
-                id="textInput"
-                type="text"
-                placeholder="Écris ton message..."
-                autocomplete="off"
-            >
-
-            <button id="sendBtn"
-                    class="send-btn"
-                    aria-label="Envoyer">
-                ➤
-            </button>
-
+          <button id="micBtn" class="mic-btn" aria-label="Parler">🎙️</button>
+          <input id="textInput" type="text" placeholder="Écris ton message..." autocomplete="off">
+          <button id="sendBtn" class="send-btn" aria-label="Envoyer">➤</button>
         </div>
-
-        <div id="status" class="status">
-            Prêt
-        </div>
-
+        <div class="status" id="aiStatus">Assistant prêt</div>
+      </section>
     </section>
+  </main>
 
-
-    <footer>
-        <span>ARKADIUM AI</span>
-        <span>V1 • Gratuit</span>
-    </footer>
-
+  <footer><span>ARKADIUM AI</span><span>Assistant Minecraft • Groq</span></footer>
 </div>
-
 <script src="app.js"></script>
-
 </body>
 </html>
