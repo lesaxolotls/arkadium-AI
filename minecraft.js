@@ -9,12 +9,55 @@ const playerHistory = new Map();
 const cooldowns = new Map();
 
 function getBotStatus() {
+  const position = bot?.entity?.position;
   return {
     state,
     username: bot?.username || process.env.MC_USERNAME || 'ArkadiumAI',
     connected: Boolean(bot && bot.entity && state === 'connected'),
-    error: lastError
+    error: lastError,
+    position: position ? {
+      x: Math.round(position.x * 10) / 10,
+      y: Math.round(position.y * 10) / 10,
+      z: Math.round(position.z * 10) / 10
+    } : null,
+    dimension: bot?.game?.dimension || null
   };
+}
+
+function requireReadyBot() {
+  if (!bot || state !== 'connected' || !bot.entity) {
+    throw new Error('Le bot Minecraft n’est pas connecté ou n’a pas encore apparu.');
+  }
+  if (!bot.pathfinder) throw new Error('Le système de déplacement n’est pas prêt.');
+  return bot;
+}
+
+function stopMovement() {
+  const current = requireReadyBot();
+  current.pathfinder.setGoal(null);
+  return 'Le bot s’est arrêté.';
+}
+
+function followPlayer(playerName) {
+  const current = requireReadyBot();
+  const targetName = String(playerName || '').trim();
+  if (!targetName) throw new Error('Indique le pseudo du joueur à suivre.');
+  const player = current.players[targetName];
+  if (!player?.entity) throw new Error(`Je ne vois pas le joueur "${targetName}". Il doit être connecté et proche.`);
+  current.pathfinder.setGoal(new goals.GoalFollow(player.entity, 2), true);
+  return `Je suis maintenant ${targetName}.`;
+}
+
+function gotoPosition(x, y, z) {
+  const current = requireReadyBot();
+  const coords = [x, y, z].map(Number);
+  if (!coords.every(Number.isFinite)) throw new Error('Les coordonnées X, Y et Z doivent être des nombres.');
+  if (coords.some(value => Math.abs(value) > 30000000) || coords[1] < -64 || coords[1] > 320) {
+    throw new Error('Coordonnées hors limites.');
+  }
+  const [targetX, targetY, targetZ] = coords.map(Math.floor);
+  current.pathfinder.setGoal(new goals.GoalNear(targetX, targetY, targetZ, 1));
+  return `Je me dirige vers X:${targetX} Y:${targetY} Z:${targetZ}.`;
 }
 
 function stopBot() {
@@ -51,7 +94,7 @@ async function askMinecraftAI(playerName, message) {
       temperature: 0.7,
       max_tokens: 120,
       messages: [
-        { role: 'system', content: "Tu es ArkadiumAI, un joueur-robot sympathique sur le serveur Minecraft Arkadium. Tu parles uniquement français, avec des réponses courtes adaptées au chat Minecraft. Tu ne prétends pas pouvoir faire des actions que tu n'as pas effectuées. Si on te demande de suivre, tu peux dire que la commande est !arkadium suis-moi. Pour arrêter de suivre : !arkadium stop." },
+        { role: 'system', content: "Tu es ArkadiumAI, un joueur-robot sympathique sur le serveur Minecraft Arkadium. Tu parles uniquement français, avec des réponses courtes adaptées au chat Minecraft. Tu ne prétends pas pouvoir faire des actions que tu n'as pas effectuées. Pour te faire suivre : !ia suis-moi. Pour arrêter : !ia stop." },
         ...history,
         { role: 'user', content: message }
       ]
@@ -69,27 +112,49 @@ function handlePlayerMessage(username, rawMessage) {
   if (!bot || username === bot.username) return;
   const message = rawMessage.trim();
   const lower = message.toLowerCase();
+
+  // Les commandes de déplacement sont traitées AVANT l'envoi à Groq.
+  if (lower === '!ia suis-moi' || lower === '!ia suis moi' ||
+      lower === '!arkadium suis-moi' || lower === '!arkadium suis moi') {
+    try {
+      const result = followPlayer(username);
+      sendBotMessage(`@${username} D'accord, je te suis !`);
+    } catch (error) {
+      sendBotMessage(`@${username} ${error.message}`);
+    }
+    return;
+  }
+
+  if (lower === '!ia stop' || lower === '!ia arrête' ||
+      lower === '!arkadium stop' || lower === '!arkadium arrête') {
+    try {
+      stopMovement();
+      sendBotMessage(`@${username} D'accord, je m'arrête.`);
+    } catch (error) {
+      sendBotMessage(`@${username} ${error.message}`);
+    }
+    return;
+  }
+
+  const goMatch = lower.match(/^!ia\\s+va\\s+(-?\\d+(?:\\.\\d+)?)\\s+(-?\\d+(?:\\.\\d+)?)\\s+(-?\\d+(?:\\.\\d+)?)$/);
+  if (goMatch) {
+    try {
+      const result = gotoPosition(goMatch[1], goMatch[2], goMatch[3]);
+      sendBotMessage(`@${username} ${result}`);
+    } catch (error) {
+      sendBotMessage(`@${username} ${error.message}`);
+    }
+    return;
+  }
+
   const isAddressed = lower.startsWith('!ia ') || lower.startsWith('!arkadium ') ||
     lower.includes('arkadiumai') || lower.includes('arkadium ai');
-
-  if (lower === '!arkadium suis-moi' || lower === '!arkadium suis moi') {
-    const player = bot.players[username];
-    if (!player?.entity) return sendBotMessage(`@${username} Je ne te vois pas pour le moment.`);
-    bot.pathfinder.setGoal(new goals.GoalFollow(player.entity, 2), true);
-    return sendBotMessage(`D'accord @${username}, je te suis !`);
-  }
-
-  if (lower === '!arkadium stop' || lower === '!arkadium arrête') {
-    bot.pathfinder.setGoal(null);
-    return sendBotMessage(`D'accord @${username}, je m'arrête.`);
-  }
-
   if (!isAddressed) return;
   const now = Date.now();
   if (now - (cooldowns.get(username) || 0) < 4500) return;
   cooldowns.set(username, now);
 
-  const question = message.replace(/^!ia\s+/i, '').replace(/^!arkadium\s+/i, '').trim();
+  const question = message.replace(/^!ia\\s+/i, '').replace(/^!arkadium\\s+/i, '').trim();
   if (!question) return sendBotMessage(`@${username} Écris !ia suivi de ta question.`);
 
   askMinecraftAI(username, question).catch(error => {
@@ -144,8 +209,9 @@ function startBot() {
     instance.once('spawn', () => {
       if (!bot || bot !== instance) return;
       const movements = new Movements(instance);
+      movements.canDig = false;
       instance.pathfinder.setMovements(movements);
-      instance.chat('Salut ! Je suis ArkadiumAI, votre assistant IA. Écrivez !ia suivi de votre question.');
+      instance.chat('Salut ! Je suis ArkadiumAI. Écrivez !ia suivi de votre question ou !ia suis-moi pour me faire suivre.');
     });
 
     instance.on('chat', (player, message) => handlePlayerMessage(player, message));
@@ -175,4 +241,7 @@ function startBot() {
   });
 }
 
-module.exports = { startBot, stopBot, getBotStatus, sendBotMessage };
+module.exports = {
+  startBot, stopBot, getBotStatus, sendBotMessage,
+  followPlayer, gotoPosition, stopMovement
+};
