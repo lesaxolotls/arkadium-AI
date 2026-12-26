@@ -137,7 +137,7 @@ function handlePlayerMessage(username, rawMessage) {
     return;
   }
 
-  const goMatch = lower.match(/^!ia\s+va\s+(-?\\d+(?:\\.\\d+)?)\s+(-?\\d+(?:\\.\\d+)?)\s+(-?\\d+(?:\\.\\d+)?)$/);
+  const goMatch = lower.match(/^!ia\s+va\s+(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)$/);
   if (goMatch) {
     try {
       const result = gotoPosition(goMatch[1], goMatch[2], goMatch[3]);
