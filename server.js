@@ -1,7 +1,10 @@
 require('dotenv').config();
 const express = require('express');
 const path = require('path');
-const { startBot, stopBot, getBotStatus, sendBotMessage } = require('./minecraft');
+const {
+  startBot, stopBot, getBotStatus, sendBotMessage,
+  followPlayer, gotoPosition, stopMovement
+} = require('./minecraft');
 
 const app = express();
 const PORT = Number(process.env.PORT || 3000);
@@ -39,9 +42,7 @@ async function askGroq(message, history = []) {
   });
 
   const data = await response.json().catch(() => ({}));
-  if (!response.ok) {
-    throw new Error(data.error?.message || `Erreur Groq HTTP ${response.status}`);
-  }
+  if (!response.ok) throw new Error(data.error?.message || `Erreur Groq HTTP ${response.status}`);
   return data.choices?.[0]?.message?.content?.trim() || "Je n'ai pas réussi à formuler une réponse.";
 }
 
@@ -79,6 +80,35 @@ app.post('/api/bot/say', (req, res) => {
   }
 });
 
+app.post('/api/bot/follow', (req, res) => {
+  try {
+    const player = String(req.body?.player || '').trim();
+    const message = followPlayer(player);
+    res.json({ ok: true, message });
+  } catch (error) {
+    res.status(400).json({ ok: false, error: error.message });
+  }
+});
+
+app.post('/api/bot/move', (req, res) => {
+  try {
+    const { x, y, z } = req.body || {};
+    const message = gotoPosition(x, y, z);
+    res.json({ ok: true, message });
+  } catch (error) {
+    res.status(400).json({ ok: false, error: error.message });
+  }
+});
+
+app.post('/api/bot/stop', (_req, res) => {
+  try {
+    const message = stopMovement();
+    res.json({ ok: true, message });
+  } catch (error) {
+    res.status(400).json({ ok: false, error: error.message });
+  }
+});
+
 app.post('/api/chat', async (req, res) => {
   const message = String(req.body?.message || '').trim().slice(0, 1200);
   if (!message) return res.status(400).json({ ok: false, error: 'Message vide.' });
@@ -94,7 +124,8 @@ app.post('/api/chat', async (req, res) => {
 
 app.get('/health', (_req, res) => res.json({ ok: true, service: 'Arkadium AI' }));
 
-app.listen(PORT, '0.0.0.0', () => {
+// Interface et commandes réservées à la machine qui héberge le bot.
+app.listen(PORT, '127.0.0.1', () => {
   console.log(`Arkadium AI disponible sur http://localhost:${PORT}`);
   console.log(`Minecraft cible : ${process.env.MC_HOST || 'Arkadium.aternos.me'}:${process.env.MC_PORT || 56280}`);
 });
