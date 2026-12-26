@@ -1,0 +1,18 @@
+{
+  "name": "arkadium-ai",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Arkadium AI assistant and Minecraft Java bot",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "engines": { "node": ">=22" },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "express": "^5.1.0",
+    "mineflayer": "^4.37.1",
+    "mineflayer-pathfinder": "^2.4.5"
+  }
+}
