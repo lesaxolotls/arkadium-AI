@@ -157,8 +157,8 @@ async function handleMcpPost(req, res) {
         id: null
       });
     }
-    await transport.close().catch(() => {});
-    await server.close().catch(() => {});
+    try { await transport.close(); } catch {}
+    try { await server.close(); } catch {}
   }
 }
 
