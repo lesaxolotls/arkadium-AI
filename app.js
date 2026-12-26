@@ -1,363 +1,172 @@
-const micBtn = document.getElementById("micBtn");
-const sendBtn = document.getElementById("sendBtn");
-const textInput = document.getElementById("textInput");
-
-const statusText = document.getElementById("status");
-const transcription = document.getElementById("transcription");
-
-const chat = document.getElementById("chat");
-const clearBtn = document.getElementById("clearBtn");
-
-
-/*
- * RECONNAISSANCE VOCALE
- */
-
-const SpeechRecognition =
-    window.SpeechRecognition ||
-    window.webkitSpeechRecognition;
+const micBtn = document.getElementById('micBtn');
+const sendBtn = document.getElementById('sendBtn');
+const textInput = document.getElementById('textInput');
+const transcription = document.getElementById('transcription');
+const chat = document.getElementById('chat');
+const clearBtn = document.getElementById('clearBtn');
+const connectBtn = document.getElementById('connectBtn');
+const disconnectBtn = document.getElementById('disconnectBtn');
+const botState = document.getElementById('botState');
+const botDot = document.getElementById('botDot');
+const statusDot = document.getElementById('statusDot');
+const aiStatus = document.getElementById('aiStatus');
 
 let recognition = null;
 let listening = false;
-
-if (SpeechRecognition) {
-
-    recognition = new SpeechRecognition();
-
-    recognition.lang = "fr-FR";
-    recognition.continuous = false;
-    recognition.interimResults = true;
-
-    recognition.onstart = () => {
-
-        listening = true;
-
-        micBtn.classList.add("listening");
-        micBtn.textContent = "⏹️";
-
-        statusText.textContent = "Je t'écoute...";
-        transcription.textContent = "Parle maintenant...";
-    };
-
-
-    recognition.onresult = (event) => {
-
-        let finalText = "";
-        let interimText = "";
-
-        for (
-            let i = event.resultIndex;
-            i < event.results.length;
-            i++
-        ) {
-
-            const result = event.results[i];
-
-            if (result.isFinal) {
-                finalText += result[0].transcript;
-            } else {
-                interimText += result[0].transcript;
-            }
-        }
-
-        transcription.textContent =
-            finalText || interimText || "Je t'écoute...";
-
-        if (finalText) {
-
-            textInput.value = finalText;
-
-            sendMessage();
-        }
-    };
-
-
-    recognition.onerror = (event) => {
-
-        console.error(event.error);
-
-        statusText.textContent =
-            "Erreur microphone : " + event.error;
-
-        stopListening();
-    };
-
-
-    recognition.onend = () => {
-        stopListening();
-    };
-
-} else {
-
-    statusText.textContent =
-        "Reconnaissance vocale non disponible.";
-}
-
-
-/*
- * MICROPHONE
- */
-
-micBtn.addEventListener("click", () => {
-
-    if (!recognition) return;
-
-    if (listening) {
-
-        recognition.stop();
-
-    } else {
-
-        try {
-            recognition.start();
-        } catch (error) {
-            console.error(error);
-        }
-    }
-});
-
-
-function stopListening() {
-
-    listening = false;
-
-    micBtn.classList.remove("listening");
-    micBtn.textContent = "🎙️";
-
-    statusText.textContent = "Prêt";
-}
-
-
-/*
- * ENVOYER AVEC LE BOUTON
- */
-
-sendBtn.addEventListener("click", sendMessage);
-
-
-/*
- * ENVOYER AVEC ENTRÉE
- */
-
-textInput.addEventListener("keydown", (event) => {
-
-    if (event.key === "Enter") {
-
-        event.preventDefault();
-
-        sendMessage();
-    }
-});
-
-
-/*
- * ENVOYER LE MESSAGE
- */
-
-function sendMessage() {
-
-    const text = textInput.value.trim();
-
-    if (!text) return;
-
-    addMessage("user", text);
-
-    textInput.value = "";
-
-    transcription.textContent = "Réflexion...";
-
-    processMessage(text);
-}
-
-
-/*
- * AJOUTER UN MESSAGE
- */
+let sending = false;
 
 function addMessage(type, text) {
-
-    const message = document.createElement("div");
-
-    message.className =
-        `message ${type}`;
-
-    const bubble =
-        document.createElement("div");
-
-    bubble.className = "bubble";
-
-    bubble.textContent = text;
-
-    message.appendChild(bubble);
-
-    chat.appendChild(message);
-
-    window.scrollTo({
-        top: document.body.scrollHeight,
-        behavior: "smooth"
-    });
+  const welcome = chat.querySelector('.welcome');
+  if (welcome) welcome.remove();
+  const row = document.createElement('div');
+  row.className = 'message ' + type;
+  const bubble = document.createElement('div');
+  bubble.className = 'bubble';
+  bubble.textContent = text;
+  row.appendChild(bubble);
+  chat.appendChild(row);
+  chat.scrollTop = chat.scrollHeight;
 }
 
-
-/*
- * RÉPONSE DE DÉMONSTRATION
- *
- * Plus tard :
- *
- * texte
- * ↓
- * backend Arkadium
- * ↓
- * API IA
- * ↓
- * réponse
- */
-
-function processMessage(text) {
-
-    const command =
-        text.toLowerCase();
-
-    let response;
-
-
-    if (
-        command.includes("bonjour") ||
-        command.includes("salut")
-    ) {
-
-        response =
-            "Bonjour ! Je suis Arkadium AI. Comment puis-je t'aider ?";
-
-    }
-
-    else if (
-        command.includes("qui es-tu") ||
-        command.includes("qui tu es")
-    ) {
-
-        response =
-            "Je suis Arkadium AI, ton assistant vocal.";
-
-    }
-
-    else if (
-        command.includes("comment ça va") ||
-        command.includes("comment ca va")
-    ) {
-
-        response =
-            "Je fonctionne parfaitement !";
-
-    }
-
-    else if (
-        command.includes("arkadium")
-    ) {
-
-        response =
-            "Arkadium AI est prêt.";
-
-    }
-
-    else if (
-        command.includes("aide")
-    ) {
-
-        response =
-            "Tu peux m'écrire ou utiliser le microphone. Je répondrai ensuite à l'écran et avec ma voix.";
-
-    }
-
-    else {
-
-        response =
-            "J'ai reçu ton message : « " +
-            text +
-            " ». L'IA sera connectée dans la prochaine version.";
-    }
-
-
-    setTimeout(() => {
-
-        addMessage("ai", response);
-
-        speak(response);
-
-        transcription.textContent =
-            "Réponse terminée";
-
-    }, 400);
+async function api(url, body) {
+  const response = await fetch(url, {
+    method: body ? 'POST' : 'GET',
+    headers: body ? { 'Content-Type': 'application/json' } : {},
+    body: body ? JSON.stringify(body) : undefined
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok || data.ok === false) throw new Error(data.error || 'Erreur serveur');
+  return data;
 }
 
+async function refreshStatus() {
+  try {
+    const data = await api('/api/status');
+    const connected = data.bot.connected;
+    botState.textContent = connected ? 'Connecté : ' + data.bot.username : data.bot.state === 'connecting' ? 'Connexion en cours…' : 'Déconnecté';
+    botDot.classList.toggle('online', connected);
+    connectBtn.disabled = connected || data.bot.state === 'connecting';
+    disconnectBtn.disabled = !connected && data.bot.state !== 'connecting';
+    statusDot.classList.toggle('online', true);
+    aiStatus.textContent = data.aiConfigured ? 'IA Groq configurée' : 'Clé Groq à configurer dans .env';
+    if (data.bot.error && !connected) botState.title = data.bot.error;
+  } catch {
+    botState.textContent = 'Backend non démarré';
+    botDot.classList.remove('online');
+    connectBtn.disabled = true;
+    aiStatus.textContent = 'Lance le serveur avec npm start';
+  }
+}
 
-/*
- * SYNTHÈSE VOCALE
- *
- * Le navigateur lit la réponse
- * sans API payante.
- */
+connectBtn.addEventListener('click', async () => {
+  connectBtn.disabled = true;
+  botState.textContent = 'Connexion en cours…';
+  try {
+    const data = await api('/api/bot/connect', {});
+    addMessage('ai', data.message);
+  } catch (error) {
+    addMessage('ai', 'Connexion impossible : ' + error.message);
+  }
+  await refreshStatus();
+});
+
+disconnectBtn.addEventListener('click', async () => {
+  try {
+    await api('/api/bot/disconnect', {});
+    addMessage('ai', 'Déconnexion demandée.');
+  } catch (error) {
+    addMessage('ai', error.message);
+  }
+  await refreshStatus();
+});
+
+async function sendMessage() {
+  const message = textInput.value.trim();
+  if (!message || sending) return;
+  sending = true;
+  addMessage('user', message);
+  textInput.value = '';
+  transcription.textContent = 'Arkadium AI réfléchit…';
+  try {
+    const data = await api('/api/chat', { message });
+    addMessage('ai', data.answer);
+    speak(data.answer);
+    transcription.textContent = 'Réponse terminée';
+  } catch (error) {
+    addMessage('ai', 'Je ne peux pas répondre pour le moment : ' + error.message);
+    transcription.textContent = 'Erreur';
+  } finally {
+    sending = false;
+  }
+}
+
+sendBtn.addEventListener('click', sendMessage);
+textInput.addEventListener('keydown', event => {
+  if (event.key === 'Enter') {
+    event.preventDefault();
+    sendMessage();
+  }
+});
 
 function speak(text) {
-
-    if (!("speechSynthesis" in window)) {
-
-        console.warn(
-            "Synthèse vocale non disponible."
-        );
-
-        return;
-    }
-
-    window.speechSynthesis.cancel();
-
-    const voice =
-        new SpeechSynthesisUtterance(text);
-
-    voice.lang = "fr-FR";
-
-    voice.rate = 1;
-    voice.pitch = 1;
-    voice.volume = 1;
-
-    voice.onstart = () => {
-        statusText.textContent = "🔊 Je parle...";
-    };
-
-    voice.onend = () => {
-        statusText.textContent = "Prêt";
-    };
-
-    window.speechSynthesis.speak(voice);
+  if (!('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = 'fr-FR';
+  utterance.rate = 1;
+  utterance.pitch = 1;
+  utterance.onstart = () => { aiStatus.textContent = 'Arkadium AI parle…'; };
+  utterance.onend = () => { aiStatus.textContent = 'Assistant prêt'; };
+  window.speechSynthesis.speak(utterance);
 }
 
-
-/*
- * NOUVELLE CONVERSATION
- */
-
-clearBtn.addEventListener("click", () => {
-
-    chat.innerHTML = `
-        <section class="welcome">
-
-            <div class="robot">🤖</div>
-
-            <h2>Bonjour 👋</h2>
-
-            <p>
-                Je suis <strong>Arkadium AI</strong>.<br>
-                Écris-moi ou parle-moi.
-            </p>
-
-        </section>
-    `;
-
-    transcription.textContent =
-        "Prêt à discuter";
-
-    statusText.textContent =
-        "Prêt";
-
-    window.speechSynthesis.cancel();
+clearBtn.addEventListener('click', () => {
+  chat.innerHTML = '<section class="welcome"><div class="robot">🤖</div><h2>Bonjour 👋</h2><p>Je suis <strong>Arkadium AI</strong>.<br>Je peux discuter avec toi et rejoindre ton serveur Minecraft.</p></section>';
+  transcription.textContent = 'Prêt à discuter';
+  window.speechSynthesis?.cancel();
 });
+
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+if (SpeechRecognition) {
+  recognition = new SpeechRecognition();
+  recognition.lang = 'fr-FR';
+  recognition.continuous = false;
+  recognition.interimResults = true;
+  recognition.onstart = () => {
+    listening = true;
+    micBtn.classList.add('listening');
+    micBtn.textContent = '⏹️';
+    transcription.textContent = 'Je t’écoute…';
+  };
+  recognition.onresult = event => {
+    let finalText = '';
+    let interim = '';
+    for (let i = event.resultIndex; i < event.results.length; i++) {
+      if (event.results[i].isFinal) finalText += event.results[i][0].transcript;
+      else interim += event.results[i][0].transcript;
+    }
+    transcription.textContent = finalText || interim || 'Je t’écoute…';
+    if (finalText) {
+      textInput.value = finalText;
+      sendMessage();
+    }
+  };
+  recognition.onerror = event => { transcription.textContent = 'Erreur microphone : ' + event.error; };
+  recognition.onend = () => {
+    listening = false;
+    micBtn.classList.remove('listening');
+    micBtn.textContent = '🎙️';
+  };
+  micBtn.addEventListener('click', () => {
+    if (listening) recognition.stop();
+    else {
+      try { recognition.start(); } catch (error) { console.error(error); }
+    }
+  });
+} else {
+  micBtn.disabled = true;
+  micBtn.title = 'Reconnaissance vocale indisponible dans ce navigateur';
+}
+
+refreshStatus();
+setInterval(refreshStatus, 4000);
