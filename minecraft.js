@@ -106,7 +106,7 @@ function startBot() {
   const host = process.env.MC_HOST || 'Arkadium.aternos.me';
   const port = Number(process.env.MC_PORT || 56280);
   const username = process.env.MC_USERNAME || 'ArkadiumAI';
-  const auth = process.env.MC_AUTH || 'microsoft';
+  const auth = process.env.MC_AUTH || 'offline';
 
   state = 'connecting';
   lastError = null;
