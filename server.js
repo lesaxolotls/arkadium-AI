@@ -8,6 +8,7 @@ const {
 
 const app = express();
 const PORT = Number(process.env.PORT || 3000);
+const HOST = process.env.HOST || '127.0.0.1';
 app.use(express.json({ limit: '20kb' }));
 app.use(express.static(path.join(__dirname, 'public')));
 app.use(express.static(__dirname));
@@ -31,10 +32,7 @@ async function askGroq(message, history = []) {
       temperature: 0.7,
       max_tokens: 350,
       messages: [
-        {
-          role: 'system',
-          content: "Tu es Arkadium AI, un assistant francophone amical intégré au serveur Minecraft Arkadium. Réponds en français, naturellement et brièvement. Tu ne prétends jamais avoir effectué une action Minecraft que le bot n'a pas réellement faite. Tu ne demandes jamais de mot de passe, de clé API ou d'information privée."
-        },
+        { role: 'system', content: "Tu es Arkadium AI, un assistant francophone amical intégré au serveur Minecraft Arkadium. Réponds en français, naturellement et brièvement. Tu ne prétends jamais avoir effectué une action Minecraft que le bot n'a pas réellement faite. Tu ne demandes jamais de mot de passe, de clé API ou d'information privée." },
         ...history,
         { role: 'user', content: message }
       ]
@@ -74,7 +72,7 @@ app.post('/api/bot/say', (req, res) => {
   if (!message) return res.status(400).json({ ok: false, error: 'Message vide.' });
   try {
     sendBotMessage(message);
-    res.json({ ok: true });
+    res.json({ ok: true, message: 'Message envoyé dans le chat Minecraft.' });
   } catch (error) {
     res.status(400).json({ ok: false, error: error.message });
   }
@@ -124,8 +122,9 @@ app.post('/api/chat', async (req, res) => {
 
 app.get('/health', (_req, res) => res.json({ ok: true, service: 'Arkadium AI' }));
 
-// Interface et commandes réservées à la machine qui héberge le bot.
-app.listen(PORT, '127.0.0.1', () => {
+// En Docker, HOST=0.0.0.0 est requis dans le conteneur.
+// Docker Compose ne publie toutefois le port que sur localhost.
+app.listen(PORT, HOST, () => {
   console.log(`Arkadium AI disponible sur http://localhost:${PORT}`);
   console.log(`Minecraft cible : ${process.env.MC_HOST || 'Arkadium.aternos.me'}:${process.env.MC_PORT || 56280}`);
 });
