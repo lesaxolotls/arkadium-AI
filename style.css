@@ -88,3 +88,8 @@ footer { position: fixed; bottom: 8px; left: 15px; right: 15px; display: flex; j
   .bubble { max-width: 90%; }
   .input-panel { bottom: 22px; }
 }
+.extras-panel { display: grid; gap: 9px; margin-top: 16px; padding-top: 13px; border-top: 1px solid var(--border); }
+.extras-panel h3 { font-size: 13px; }
+.extras-panel h3 span { color: var(--green); margin-left: 5px; }
+.extras-panel label { color: var(--muted); font-size: 11px; }
+.player-list { min-height: 34px; padding: 8px; border-radius: 7px; background: #090e17; color: var(--muted); font-size: 11px; line-height: 1.5; overflow-wrap: anywhere; }
