@@ -1,0 +1,16 @@
+services:
+  arkadium-ai:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: arkadium-ai
+    restart: unless-stopped
+    init: true
+    env_file:
+      - .env
+    environment:
+      HOST: 0.0.0.0
+      PORT: 3000
+    ports:
+      - "127.0.0.1:3000:3000"
+    stop_grace_period: 15s
