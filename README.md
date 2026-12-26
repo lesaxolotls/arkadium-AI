@@ -84,3 +84,39 @@ Le port est publié uniquement sur `127.0.0.1` (ordinateur local), pas sur Inter
 - `!ia stop` : arrête le déplacement.
 - `!ia va 100 65 -20` : marche vers les coordonnées.
 - `!ia ta question` : pose une question à l'IA.
+
+## Serveur MCP (connexion avec un client IA compatible MCP)
+
+Arkadium AI expose un serveur MCP Streamable HTTP sur `/mcp`. Il permet à un client MCP autorisé de consulter l'état du bot et d'effectuer des actions Minecraft.
+
+### Outils disponibles
+
+- `minecraft_status` : état, position et dimension du bot.
+- `minecraft_players` : liste des joueurs visibles.
+- `minecraft_send_message` : envoie un message normal dans le chat (les commandes commençant par `/` sont refusées).
+- `minecraft_follow_player` : suit un joueur visible.
+- `minecraft_move_to` : marche vers X, Y, Z.
+- `minecraft_stop` : arrête le déplacement.
+
+### Activer le MCP
+
+Dans le fichier `.env`, définis `MCP_AUTH_TOKEN` avec un secret aléatoire long. Sous PowerShell, tu peux en générer un avec :
+
+```powershell
+$bytes = New-Object byte[] 32
+$rng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
+$rng.GetBytes($bytes)
+$token = [Convert]::ToBase64String($bytes)
+$rng.Dispose()
+"MCP_AUTH_TOKEN=$token" | Add-Content .env
+```
+
+L'URL locale est `http://localhost:3000/mcp`. Le client MCP doit envoyer l'en-tête HTTP `Authorization: Bearer <MCP_AUTH_TOKEN>`. Ne partage jamais ce jeton et ne le mets jamais dans le frontend ou dans GitHub.
+
+Avec Docker, reconstruis après la modification :
+
+```powershell
+docker compose up -d --build
+```
+
+**Accès distant :** le Compose fourni publie volontairement le port uniquement sur `127.0.0.1`. Pour connecter un client hébergé ailleurs, déploie Arkadium AI derrière un reverse proxy HTTPS et configure une authentification adaptée. N'expose jamais directement le port sans HTTPS et protection. Ce serveur MCP est une API technique ; sa présence ne connecte pas automatiquement cette conversation ChatGPT. Il faut un client ou une intégration ChatGPT qui accepte les serveurs MCP distants et son mode d'authentification.
