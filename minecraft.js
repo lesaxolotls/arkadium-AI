@@ -20,7 +20,8 @@ function getBotStatus() {
       y: Math.round(position.y * 10) / 10,
       z: Math.round(position.z * 10) / 10
     } : null,
-    dimension: bot?.game?.dimension || null
+    dimension: bot?.game?.dimension || null,
+    players: bot ? Object.keys(bot.players).filter(name => name !== bot.username).sort() : []
   };
 }
 
