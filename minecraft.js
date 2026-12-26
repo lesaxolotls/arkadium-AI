@@ -137,7 +137,7 @@ function handlePlayerMessage(username, rawMessage) {
     return;
   }
 
-  const goMatch = lower.match(/^!ia\\s+va\\s+(-?\\d+(?:\\.\\d+)?)\\s+(-?\\d+(?:\\.\\d+)?)\\s+(-?\\d+(?:\\.\\d+)?)$/);
+  const goMatch = lower.match(/^!ia\s+va\s+(-?\\d+(?:\\.\\d+)?)\s+(-?\\d+(?:\\.\\d+)?)\s+(-?\\d+(?:\\.\\d+)?)$/);
   if (goMatch) {
     try {
       const result = gotoPosition(goMatch[1], goMatch[2], goMatch[3]);
@@ -155,7 +155,7 @@ function handlePlayerMessage(username, rawMessage) {
   if (now - (cooldowns.get(username) || 0) < 4500) return;
   cooldowns.set(username, now);
 
-  const question = message.replace(/^!ia\\s+/i, '').replace(/^!arkadium\\s+/i, '').trim();
+  const question = message.replace(/^!ia\s+/i, '').replace(/^!arkadium\s+/i, '').trim();
   if (!question) return sendBotMessage(`@${username} Écris !ia suivi de ta question.`);
 
   askMinecraftAI(username, question).catch(error => {
