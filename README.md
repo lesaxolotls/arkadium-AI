@@ -51,3 +51,36 @@ Le bot est un client séparé : il ne démarre pas le serveur Aternos et ne fonc
 - `POST /api/bot/say` avec `{"message":"Bonjour" }`
 - `POST /api/chat` avec `{"message":"Salut" }`
 - `GET /health`
+
+
+## Docker (recommandé)
+
+Prérequis : Docker Desktop avec le moteur Linux démarré.
+
+1. Clone le dépôt et place-toi dans le dossier :
+   `git clone https://github.com/lesaxolotls/arkadium-AI.git`
+   `cd arkadium-AI`
+2. Crée le fichier de configuration :
+   `cp .env.example .env` (PowerShell : `Copy-Item .env.example .env`)
+3. Ouvre `.env` et ajoute ta clé `GROQ_API_KEY`.
+4. Construis et démarre :
+   `docker compose up -d --build`
+5. Ouvre http://localhost:3000.
+6. Voir les journaux : `docker compose logs -f`.
+7. Arrêter : `docker compose down`.
+
+Le port est publié uniquement sur `127.0.0.1` (ordinateur local), pas sur Internet. Le fichier `.env` est fourni au conteneur mais exclu de l'image Git/Docker. Le conteneur redémarre automatiquement après un redémarrage de Docker. Il ne peut pas démarrer Aternos : le serveur doit être lancé séparément.
+
+## Fonctions du tableau de bord
+
+- Voir les joueurs présents et leur nombre.
+- Envoyer un message directement dans le chat Minecraft.
+- Faire suivre le bot par un joueur, aller à des coordonnées et arrêter son déplacement.
+- Voir la position actuelle du bot et son état.
+
+## Commandes Minecraft
+
+- `!ia suis-moi` : le bot suit la personne qui a écrit la commande.
+- `!ia stop` : arrête le déplacement.
+- `!ia va 100 65 -20` : marche vers les coordonnées.
+- `!ia ta question` : pose une question à l'IA.
