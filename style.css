@@ -93,3 +93,15 @@ footer { position: fixed; bottom: 8px; left: 15px; right: 15px; display: flex; j
 .extras-panel h3 span { color: var(--green); margin-left: 5px; }
 .extras-panel label { color: var(--muted); font-size: 11px; }
 .player-list { min-height: 34px; padding: 8px; border-radius: 7px; background: #090e17; color: var(--muted); font-size: 11px; line-height: 1.5; overflow-wrap: anywhere; }
+
+.extras-panel input {
+  min-width: 0;
+  width: 100%;
+  padding: 9px 8px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: #090e17;
+  color: var(--text);
+  outline: none;
+}
+.extras-panel input::placeholder { color: var(--muted); }
