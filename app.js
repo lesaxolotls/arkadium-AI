@@ -10,6 +10,15 @@ const botState = document.getElementById('botState');
 const botDot = document.getElementById('botDot');
 const statusDot = document.getElementById('statusDot');
 const aiStatus = document.getElementById('aiStatus');
+const followPlayerInput = document.getElementById('followPlayer');
+const followBtn = document.getElementById('followBtn');
+const coordX = document.getElementById('coordX');
+const coordY = document.getElementById('coordY');
+const coordZ = document.getElementById('coordZ');
+const goBtn = document.getElementById('goBtn');
+const stopMoveBtn = document.getElementById('stopMoveBtn');
+const botPosition = document.getElementById('botPosition');
+const movementStatus = document.getElementById('movementStatus');
 
 let recognition = null;
 let listening = false;
@@ -49,14 +58,64 @@ async function refreshStatus() {
     disconnectBtn.disabled = !connected && data.bot.state !== 'connecting';
     statusDot.classList.toggle('online', true);
     aiStatus.textContent = data.aiConfigured ? 'IA Groq configurée' : 'Clé Groq à configurer dans .env';
+    if (data.bot.position) {
+      const p = data.bot.position;
+      botPosition.textContent = `X ${p.x} · Y ${p.y} · Z ${p.z}`;
+    } else {
+      botPosition.textContent = 'Inconnue';
+    }
+    const ready = connected && Boolean(data.bot.position);
+    followBtn.disabled = !ready;
+    goBtn.disabled = !ready;
+    stopMoveBtn.disabled = !ready;
     if (data.bot.error && !connected) botState.title = data.bot.error;
   } catch {
     botState.textContent = 'Backend non démarré';
     botDot.classList.remove('online');
     connectBtn.disabled = true;
+    followBtn.disabled = true;
+    goBtn.disabled = true;
+    stopMoveBtn.disabled = true;
     aiStatus.textContent = 'Lance le serveur avec npm start';
+    botPosition.textContent = 'Inconnue';
   }
 }
+
+async function runMovement(url, body) {
+  movementStatus.textContent = 'Commande envoyée…';
+  followBtn.disabled = true;
+  goBtn.disabled = true;
+  stopMoveBtn.disabled = true;
+  try {
+    const data = await api(url, body);
+    movementStatus.textContent = data.message || 'Commande effectuée.';
+  } catch (error) {
+    movementStatus.textContent = 'Erreur : ' + error.message;
+  } finally {
+    await refreshStatus();
+  }
+}
+
+followBtn.addEventListener('click', () => {
+  const player = followPlayerInput.value.trim();
+  if (!player) {
+    movementStatus.textContent = 'Entre le pseudo du joueur à suivre.';
+    return;
+  }
+  runMovement('/api/bot/follow', { player });
+});
+
+goBtn.addEventListener('click', () => {
+  if ([coordX.value, coordY.value, coordZ.value].some(value => value.trim() === '')) {
+    movementStatus.textContent = 'Renseigne les trois coordonnées X, Y et Z.';
+    return;
+  }
+  runMovement('/api/bot/move', {
+    x: Number(coordX.value), y: Number(coordY.value), z: Number(coordZ.value)
+  });
+});
+
+stopMoveBtn.addEventListener('click', () => runMovement('/api/bot/stop', {}));
 
 connectBtn.addEventListener('click', async () => {
   connectBtn.disabled = true;
@@ -169,4 +228,4 @@ if (SpeechRecognition) {
 }
 
 refreshStatus();
-setInterval(refreshStatus, 4000);
+setInterval(refreshStatus, 2500);
