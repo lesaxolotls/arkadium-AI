@@ -29,8 +29,28 @@
         <button id="connectBtn" class="connect-btn">Connecter le bot</button>
         <button id="disconnectBtn" class="disconnect-btn" disabled>Déconnecter</button>
       </div>
-      <p class="panel-help">Le serveur Aternos doit être démarré. Au premier lancement, autorise le compte Microsoft dans le terminal.</p>
-      <div class="command-help"><strong>Commandes en jeu</strong><code>!ia Bonjour !</code><code>!arkadium suis-moi</code><code>!arkadium stop</code></div>
+      <p class="panel-help">Le serveur Aternos doit être démarré avant la connexion.</p>
+
+      <section class="movement-panel">
+        <h3>Contrôle du bot</h3>
+        <label for="followPlayer">Suivre un joueur</label>
+        <div class="control-line">
+          <input id="followPlayer" type="text" placeholder="Pseudo Minecraft">
+          <button id="followBtn" class="small-action">Suivre</button>
+        </div>
+        <label>Aller à des coordonnées</label>
+        <div class="coords">
+          <input id="coordX" type="number" step="1" placeholder="X">
+          <input id="coordY" type="number" step="1" placeholder="Y">
+          <input id="coordZ" type="number" step="1" placeholder="Z">
+        </div>
+        <button id="goBtn" class="small-action full-action">Aller à cet endroit</button>
+        <button id="stopMoveBtn" class="stop-action">Arrêter le déplacement</button>
+        <div class="position-readout">Position : <strong id="botPosition">Inconnue</strong></div>
+        <div id="movementStatus" class="movement-status">En attente du bot…</div>
+      </section>
+
+      <div class="command-help"><strong>Commandes en jeu</strong><code>!ia Bonjour !</code><code>!ia suis-moi</code><code>!ia stop</code><code>!ia va 100 65 -20</code></div>
     </aside>
 
     <section class="chat-area">
