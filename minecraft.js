@@ -221,7 +221,7 @@ function startBot() {
     const timeout = setTimeout(() => {
       if (!settled) {
         settled = true;
-        reject(new Error('Connexion expirée vers Minecraft. Vérifie l'adresse 91.197.6.16:22099, que le serveur est démarré et que le pseudo est autorisé par la whitelist.'));
+        reject(new Error("Connexion expirée vers Minecraft. Vérifie l’adresse 91.197.6.16:22099, que le serveur est démarré et que le pseudo est autorisé par la whitelist."));
       }
     }, 25000);
 
