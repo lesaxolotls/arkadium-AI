@@ -190,6 +190,34 @@ function startBot() {
     bot = instance;
     instance.loadPlugin(pathfinder);
 
+    // Paper 1.21.11 sends the required resource pack during CONFIGURATION.
+    // Mineflayer 4.37.x can acknowledge it with a malformed UUID through
+    // acceptResourcePack(); reply using the raw packet UUID instead.
+    const acknowledgeResourcePack = packet => {
+      try {
+        const response = { result: 3 }; // ACCEPTED
+        if (packet?.uuid !== undefined) response.uuid = packet.uuid;
+        else if (packet?.hash !== undefined) response.hash = packet.hash;
+        instance._client.write('resource_pack_receive', response);
+
+        setTimeout(() => {
+          try {
+            const loaded = { result: 0 }; // SUCCESSFULLY_LOADED (headless bot)
+            if (packet?.uuid !== undefined) loaded.uuid = packet.uuid;
+            else if (packet?.hash !== undefined) loaded.hash = packet.hash;
+            instance._client.write('resource_pack_receive', loaded);
+          } catch (error) {
+            console.warn('Accusé de réception du resource pack :', error.message);
+          }
+        }, 300);
+        console.log('Resource pack Arkadium accepté par le bot (mode sans affichage).');
+      } catch (error) {
+        console.error('Impossible d’accepter le resource pack :', error.message);
+      }
+    };
+    instance._client.on('add_resource_pack', acknowledgeResourcePack);
+    instance._client.on('resource_pack_send', acknowledgeResourcePack);
+
     const timeout = setTimeout(() => {
       if (!settled) {
         settled = true;
