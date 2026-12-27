@@ -14,7 +14,7 @@ Assistant IA francophone avec interface web et bot Minecraft Java.
 
 - Node.js 22 ou supérieur.
 - Une clé API Groq pour les réponses IA.
-- Le serveur Aternos doit être démarré manuellement.
+- Le serveur Arkadium MineStrator doit être démarré avant la connexion. Le pseudo `ArkadiumAI` doit être ajouté à la whitelist du serveur.
 
 ## Installation
 
@@ -34,14 +34,14 @@ Ouvre http://localhost:3000 et clique sur « Connecter le bot ».
 
 ## Serveur configuré
 
-- Hôte : `Arkadium.aternos.me`
-- Port : `56280`
+- Hôte : `91.197.6.16`
+- Port : `22099`
 - Version : `1.21.11`
 - Authentification : `offline` (serveur Crack)
 
 ## Important
 
-Le bot est un client séparé : il ne démarre pas le serveur Aternos et ne fonctionne que lorsque le processus Node.js tourne et que le serveur est en ligne. En mode Crack, le pseudo du bot n'est pas une identité vérifiée. Active la whitelist Aternos et autorise uniquement les pseudos que tu contrôles. N'utilise pas le bot pour contourner les règles Aternos ou maintenir artificiellement le serveur actif.
+Le bot est un client séparé : il ne démarre pas le serveur Minecraft et ne fonctionne que lorsque le processus Node.js tourne et que le serveur est en ligne. En mode Crack, le pseudo du bot n'est pas une identité vérifiée. Active la whitelist Aternos et autorise uniquement les pseudos que tu contrôles. N'utilise pas le bot pour contourner les règles Aternos ou maintenir artificiellement le serveur actif.
 
 ## API
 
