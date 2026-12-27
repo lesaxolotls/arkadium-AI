@@ -169,8 +169,8 @@ function startBot() {
     return Promise.resolve('Le bot est déjà connecté ou en cours de connexion.');
   }
 
-  const host = process.env.MC_HOST || 'Arkadium.aternos.me';
-  const port = Number(process.env.MC_PORT || 56280);
+  const host = process.env.MC_HOST || '91.197.6.16';
+  const port = Number(process.env.MC_PORT || 22099);
   const username = process.env.MC_USERNAME || 'ArkadiumAI';
   const auth = process.env.MC_AUTH || 'offline';
 
@@ -193,7 +193,7 @@ function startBot() {
     const timeout = setTimeout(() => {
       if (!settled) {
         settled = true;
-        reject(new Error('Connexion toujours en cours. Vérifie que le serveur Aternos est démarré.'));
+        reject(new Error('Connexion expirée vers Minecraft. Vérifie l'adresse 91.197.6.16:22099, que le serveur est démarré et que le pseudo est autorisé par la whitelist.'));
       }
     }, 25000);
 
