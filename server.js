@@ -55,7 +55,7 @@ app.get('/api/status', (_req, res) => {
     ok: true,
     aiConfigured: Boolean(process.env.GROQ_API_KEY),
     bot: getBotStatus(),
-    server: { host: process.env.MC_HOST || 'Arkadium.aternos.me', port: Number(process.env.MC_PORT || 56280), version: process.env.MC_VERSION || '1.21.11' }
+    server: { host: process.env.MC_HOST || '91.197.6.16', port: Number(process.env.MC_PORT || 22099), version: process.env.MC_VERSION || '1.21.11' }
   });
 });
 
