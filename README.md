@@ -8,13 +8,14 @@ Assistant IA francophone avec interface web et bot Minecraft Java.
 - Bot Mineflayer pour Minecraft Java 1.21.11.
 - Réponses dans le chat avec `!ia ta question` ou en mentionnant ArkadiumAI.
 - Commandes limitées : `!arkadium suis-moi` et `!arkadium stop`.
-- Authentification offline pour le serveur Aternos configuré en mode Crack.
+- Authentification offline pour le serveur Arkadium configuré en mode offline.
+- Accusé de réception du resource pack côté bot headless (le bot ne télécharge ni n'affiche les textures).
 
 ## Prérequis
 
 - Node.js 22 ou supérieur.
 - Une clé API Groq pour les réponses IA.
-- Le serveur Arkadium MineStrator doit être démarré avant la connexion. Le pseudo `ArkadiumAI` doit être ajouté à la whitelist du serveur.
+- Le serveur Arkadium MineStrator doit être démarré avant la connexion. Le pseudo `ArkadiumAI` doit être ajouté à la whitelist du serveur. Le bot répond aux paquets de resource pack sans télécharger les textures : c'est nécessaire pour rejoindre le serveur qui exige le pack, mais le bot ne l'affiche pas.
 
 ## Installation
 
