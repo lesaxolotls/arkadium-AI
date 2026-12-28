@@ -12,16 +12,16 @@ function normalizeServerTarget(host, port) {
   let cleanHost = String(host ?? '').trim();
   const rawPort = String(port ?? '').trim();
   if (!cleanHost) throw new Error('Indique l’adresse IP ou le nom de domaine du serveur.');
-  if (!/^\\d+$/.test(rawPort)) throw new Error('Le port doit être un nombre entier entre 1 et 65535.');
+  if (!/^\d+$/.test(rawPort)) throw new Error('Le port doit être un nombre entier entre 1 et 65535.');
   const cleanPort = Number(rawPort);
   if (!Number.isInteger(cleanPort) || cleanPort < 1 || cleanPort > 65535) {
     throw new Error('Le port doit être compris entre 1 et 65535.');
   }
   if (cleanHost.startsWith('[') && cleanHost.endsWith(']')) cleanHost = cleanHost.slice(1, -1);
   if (net.isIP(cleanHost) === 6 || net.isIP(cleanHost) === 4) return { host: cleanHost, port: cleanPort };
-  if (/^[\\d.]+$/.test(cleanHost)) throw new Error('Cette adresse IPv4 est invalide.');
+  if (/^[\d.]+$/.test(cleanHost)) throw new Error('Cette adresse IPv4 est invalide.');
 
-  cleanHost = domainToASCII(cleanHost.replace(/\\.$/, '')).toLowerCase();
+  cleanHost = domainToASCII(cleanHost.replace(/\.$/, '')).toLowerCase();
   if (!cleanHost || cleanHost.length > 253) throw new Error('Nom de domaine invalide.');
   const labels = cleanHost.split('.');
   if (labels.some(label => !label || label.length > 63 ||
