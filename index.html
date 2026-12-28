@@ -10,78 +10,56 @@
 <body>
 <div class="app">
   <header class="topbar">
-    <div class="brand">
-      <div class="logo">A</div>
-      <div>
-        <h1>ARKADIUM AI</h1>
-        <span><i class="status-dot" id="statusDot"></i><span id="status">Assistant IA</span></span>
-      </div>
-    </div>
+    <div class="brand"><div class="logo">A</div><div><h1>ARKADIUM AI</h1><span><i class="status-dot" id="statusDot"></i><span id="status">Assistant Minecraft</span></span></div></div>
     <button id="clearBtn" class="clear-btn">Nouvelle conversation</button>
   </header>
-
   <main class="workspace">
     <aside class="minecraft-panel">
-      <div class="panel-title"><span>⛏️</span><div><strong>BOT MINECRAFT</strong><small>Java 1.21.11</small></div></div>
-      <div class="server-address">91.197.6.16:22099</div>
+      <div class="panel-title"><span>⛏️</span><div><strong>CONNEXION MINECRAFT</strong><small>Java 1.21.11</small></div></div>
+      <section class="server-config">
+        <h3>Serveur cible</h3>
+        <label for="serverHost">IP ou domaine</label>
+        <input id="serverHost" type="text" placeholder="ex. play.exemple.fr" autocomplete="off">
+        <label for="serverPort">Port</label>
+        <input id="serverPort" type="number" min="1" max="65535" placeholder="25565">
+        <button id="saveServerBtn" class="small-action full-action">Enregistrer le serveur</button>
+        <label for="adminToken">Code administrateur</label>
+        <input id="adminToken" type="password" placeholder="ADMIN_TOKEN" autocomplete="off">
+        <button id="saveTokenBtn" class="secondary-action full-action">Enregistrer le code sur ce navigateur</button>
+        <small class="security-note">Le code protège les commandes Minecraft. Ne le partage pas.</small>
+      </section>
+      <div class="server-address" id="serverAddress">Adresse non chargée</div>
       <div class="bot-state"><i class="state-indicator" id="botDot"></i><span id="botState">Déconnecté</span></div>
-      <div class="bot-actions">
-        <button id="connectBtn" class="connect-btn">Connecter le bot</button>
-        <button id="disconnectBtn" class="disconnect-btn" disabled>Déconnecter</button>
-      </div>
-      <p class="panel-help">Le serveur Arkadium doit être démarré et le pseudo du bot autorisé dans la whitelist.</p>
-
+      <div class="bot-actions"><button id="connectBtn" class="connect-btn">Connecter le bot</button><button id="disconnectBtn" class="disconnect-btn" disabled>Déconnecter</button></div>
+      <p class="panel-help">Le bot doit être autorisé dans la whitelist et être OP pour construire ou exécuter des commandes.</p>
       <section class="movement-panel">
         <h3>Contrôle du bot</h3>
         <label for="followPlayer">Suivre un joueur</label>
-        <div class="control-line">
-          <input id="followPlayer" type="text" placeholder="Pseudo Minecraft">
-          <button id="followBtn" class="small-action">Suivre</button>
-        </div>
+        <div class="control-line"><input id="followPlayer" type="text" placeholder="Pseudo Minecraft"><button id="followBtn" class="small-action">Suivre</button></div>
         <label>Aller à des coordonnées</label>
-        <div class="coords">
-          <input id="coordX" type="number" step="1" placeholder="X">
-          <input id="coordY" type="number" step="1" placeholder="Y">
-          <input id="coordZ" type="number" step="1" placeholder="Z">
-        </div>
+        <div class="coords"><input id="coordX" type="number" step="1" placeholder="X"><input id="coordY" type="number" step="1" placeholder="Y"><input id="coordZ" type="number" step="1" placeholder="Z"></div>
         <button id="goBtn" class="small-action full-action">Aller à cet endroit</button>
         <button id="stopMoveBtn" class="stop-action">Arrêter le déplacement</button>
         <div class="position-readout">Position : <strong id="botPosition">Inconnue</strong></div>
         <div id="movementStatus" class="movement-status">En attente du bot…</div>
       </section>
-
       <section class="extras-panel">
         <h3>Joueurs connectés <span id="playerCount">0</span></h3>
         <div id="playerList" class="player-list">Aucun joueur détecté</div>
         <label for="serverMessage">Envoyer un message en jeu</label>
-        <div class="control-line">
-          <input id="serverMessage" type="text" maxlength="180" placeholder="Message Minecraft">
-          <button id="sendServerMessageBtn" class="small-action">Envoyer</button>
-        </div>
+        <div class="control-line"><input id="serverMessage" type="text" maxlength="180" placeholder="Message Minecraft"><button id="sendServerMessageBtn" class="small-action">Envoyer</button></div>
       </section>
-      <div class="command-help"><strong>Commandes en jeu</strong><code>!ia Bonjour !</code><code>!ia suis-moi</code><code>!ia stop</code><code>!ia va 100 65 -20</code></div>
+      <div class="command-help"><strong>Exemples à demander à l’IA</strong><code>Construis une maison en bois près de toi</code><code>Donne résistance à Lesaxolotls</code><code>Fais passer le temps à la nuit</code><code>Invoque un golem de fer</code></div>
     </aside>
-
     <section class="chat-area">
-      <main id="chat" class="chat">
-        <section class="welcome">
-          <div class="robot">🤖</div>
-          <h2>Bonjour 👋</h2>
-          <p>Je suis <strong>Arkadium AI</strong>.<br>Je peux discuter avec toi et rejoindre ton serveur Minecraft.</p>
-        </section>
-      </main>
+      <main id="chat" class="chat"><section class="welcome"><div class="robot">🤖</div><h2>Bonjour 👋</h2><p>Je suis <strong>Arkadium AI</strong>.<br>Je peux discuter, construire et effectuer des actions sur ton serveur Minecraft.</p><div class="welcome-hint">Exemple : « Construis-moi une petite base en pierre avec des fenêtres. »</div></section></main>
       <section class="input-panel">
         <div id="transcription" class="transcription">Prêt à discuter</div>
-        <div class="input-box">
-          <button id="micBtn" class="mic-btn" aria-label="Parler">🎙️</button>
-          <input id="textInput" type="text" placeholder="Écris ton message..." autocomplete="off">
-          <button id="sendBtn" class="send-btn" aria-label="Envoyer">➤</button>
-        </div>
+        <div class="input-box"><button id="micBtn" class="mic-btn" aria-label="Parler">🎙️</button><input id="textInput" type="text" placeholder="Demande à Arkadium AI de construire ou agir..." autocomplete="off"><button id="sendBtn" class="send-btn" aria-label="Envoyer">➤</button></div>
         <div class="status" id="aiStatus">Assistant prêt</div>
       </section>
     </section>
   </main>
-
   <footer><span>ARKADIUM AI</span><span>Assistant Minecraft • Groq</span></footer>
 </div>
 <script src="app.js"></script>
