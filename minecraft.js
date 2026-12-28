@@ -112,7 +112,7 @@ async function buildHouse(args = {}) {
     `/fill ${p.x+Math.floor(width/2)} ${p.y+1} ${p.z} ${p.x+Math.floor(width/2)} ${p.y+2} ${p.z} minecraft:air`,
     `/fill ${p.x+1} ${p.y+2} ${p.z} ${p.x+2} ${p.y+3} ${p.z} minecraft:glass`
   ];
-  for (const command of commands) { commandBot(command); await delay(350); }
+  for (const command of commands) { commandBot(command); await delay(1100); }
   return `Maison construite près de X:${p.x} Y:${p.y} Z:${p.z} (${width}×${depth}×${height}).`;
 }
 async function fillArea(args = {}) {
@@ -234,6 +234,11 @@ function handlePlayerMessage(username, rawMessage) {
   const now=Date.now(); if(now-(cooldowns.get(username)||0)<4500) return; cooldowns.set(username,now);
   const question=message.replace(/^!ia\s+/i,'').replace(/^!arkadium\s+/i,'').trim();
   if(!question) return sendBotMessage(`@${username} Écris !ia suivi de ta demande.`);
+  const allowedAdmins=(process.env.MC_ADMIN_PLAYERS||'Lesaxolotls').split(',').map(name=>name.trim().toLowerCase()).filter(Boolean);
+  if(!allowedAdmins.includes(username.toLowerCase())) {
+    sendBotMessage(`@${username} Je peux discuter, mais seules les personnes autorisées peuvent me demander des actions Minecraft.`);
+    return;
+  }
   askMinecraftAI(username,question);
 }
 function startBot() {
