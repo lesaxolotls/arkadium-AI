@@ -2,6 +2,7 @@ require('dotenv').config();
 const fs = require('fs');
 const path = require('path');
 const mineflayer = require('mineflayer');
+const { Rcon } = require('rcon-client');
 const { pathfinder, Movements, goals } = require('mineflayer-pathfinder');
 
 const net = require('node:net');
@@ -45,6 +46,8 @@ function loadServerTarget() {
 }
 let serverTarget = loadServerTarget();
 let bot = null;
+let rconClient = null;
+let rconConnecting = null;
 let state = 'disconnected';
 let lastError = null;
 const playerHistory = new Map();
@@ -110,10 +113,33 @@ const EFFECTS = new Set(['speed','strength','resistance','regeneration','fire_re
 const ENTITIES = new Set(['zombie','skeleton','cow','pig','sheep','horse','wolf','villager','iron_golem','spider']);
 const MODES = new Set(['survival','creative','adventure','spectator']);
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
-function commandBot(command) {
-  const current = requireReadyBot();
+async function getRconClient() {
+  if (!process.env.RCON_PASSWORD) return null;
+  if (rconClient) return rconClient;
+  if (rconConnecting) return rconConnecting;
+  rconConnecting = Rcon.connect({
+    host: process.env.RCON_HOST || serverTarget.host,
+    port: Number(process.env.RCON_PORT || 25575),
+    password: process.env.RCON_PASSWORD
+  });
+  try {
+    rconClient = await rconConnecting;
+    rconClient.on('end', () => { rconClient = null; });
+    return rconClient;
+  } finally {
+    rconConnecting = null;
+  }
+}
+async function commandBot(command) {
+  requireReadyBot();
   if (!String(command).startsWith('/')) throw new Error('Commande interne invalide.');
-  current.chat(command);
+  if (process.env.RCON_PASSWORD) {
+    const client = await getRconClient();
+    return client.send(String(command).slice(1));
+  }
+  // Mode de compatibilité : sans RCON, Mineflayer envoie la commande dans le chat.
+  bot.chat(command);
+  return 'Commande envoyée via le chat Mineflayer (RCON non configuré).';
 }
 function getBuildOrigin(args) {
   const current = requireReadyBot();
@@ -139,7 +165,7 @@ async function buildHouse(args = {}) {
     `/fill ${p.x+Math.floor(width/2)} ${p.y+1} ${p.z} ${p.x+Math.floor(width/2)} ${p.y+2} ${p.z} minecraft:air`,
     `/fill ${p.x+1} ${p.y+2} ${p.z} ${p.x+2} ${p.y+3} ${p.z} minecraft:glass`
   ];
-  for (const command of commands) { commandBot(command); await delay(1100); }
+  for (const command of commands) { await commandBot(command); await delay(1100); }
   return `Maison construite près de X:${p.x} Y:${p.y} Z:${p.z} (${width}×${depth}×${height}).`;
 }
 async function fillArea(args = {}) {
@@ -150,7 +176,7 @@ async function fillArea(args = {}) {
   if (Math.min(p1[1],p2[1]) < -64 || Math.max(p1[1],p2[1]) > 320 || Math.abs(p1[0])>30000000 || Math.abs(p2[0])>30000000 || Math.abs(p1[2])>30000000 || Math.abs(p2[2])>30000000) throw new Error('Coordonnées hors limites.');
   const block=String(args.block || 'minecraft:stone_bricks');
   if (!BLOCKS.has(block)) throw new Error('Ce bloc n’est pas dans la liste autorisée.');
-  commandBot(`/fill ${p1.join(' ')} ${p2.join(' ')} ${block}`);
+  await commandBot(`/fill ${p1.join(' ')} ${p2.join(' ')} ${block}`);
   return `Zone remplie avec ${block} (${sizes.join('×')} blocs maximum).`;
 }
 async function executeMinecraftAction(name, args = {}) {
@@ -160,35 +186,35 @@ async function executeMinecraftAction(name, args = {}) {
   if (name === 'minecraft_give_effect') {
     const player=String(args.player || '').trim(), effect=String(args.effect || ''), seconds=Math.max(1,Math.min(3600,Number(args.seconds)||60)), level=Math.max(0,Math.min(4,Number(args.level)||0));
     if (!/^[A-Za-z0-9_]{1,16}$/.test(player) || !EFFECTS.has(effect)) throw new Error('Joueur ou effet non autorisé.');
-    commandBot(`/effect give ${player} minecraft:${effect} ${seconds} ${level} true`);
+    await commandBot(`/effect give ${player} minecraft:${effect} ${seconds} ${level} true`);
     return `Effet ${effect} niveau ${level+1} appliqué à ${player} pendant ${seconds} secondes.`;
   }
   if (name === 'minecraft_set_gamemode') {
     const player=String(args.player || '').trim(), mode=String(args.mode || '');
     if (!/^[A-Za-z0-9_]{1,16}$/.test(player) || !MODES.has(mode)) throw new Error('Joueur ou mode invalide.');
-    commandBot(`/gamemode ${mode} ${player}`); return `${player} est maintenant en mode ${mode}.`;
+    await commandBot(`/gamemode ${mode} ${player}`); return `${player} est maintenant en mode ${mode}.`;
   }
   if (name === 'minecraft_summon') {
     const entity=String(args.entity || '');
     if (!ENTITIES.has(entity)) throw new Error('Cette entité n’est pas autorisée.');
     const p=current.entity.position;
-    commandBot(`/summon minecraft:${entity} ${Math.floor(p.x)} ${Math.floor(p.y)} ${Math.floor(p.z)}`);
+    await commandBot(`/summon minecraft:${entity} ${Math.floor(p.x)} ${Math.floor(p.y)} ${Math.floor(p.z)}`);
     return `Un(e) ${entity} a été invoqué(e) près du bot.`;
   }
   if (name === 'minecraft_set_time') {
     const time=args.time === 'night' ? 'night' : args.time === 'noon' ? 'noon' : 'day';
-    commandBot(`/time set ${time}`); return `Heure réglée sur ${time}.`;
+    await commandBot(`/time set ${time}`); return `Heure réglée sur ${time}.`;
   }
   if (name === 'minecraft_set_weather') {
     const weather=String(args.weather || '');
     if (!['clear','rain','thunder'].includes(weather)) throw new Error('Météo invalide.');
-    commandBot(`/weather ${weather} 600`); return `Météo réglée sur ${weather}.`;
+    await commandBot(`/weather ${weather} 600`); return `Météo réglée sur ${weather}.`;
   }
   if (name === 'minecraft_teleport_bot') {
     const {x,y,z}=args;
     const coords=[x,y,z].map(Number);
     if (!coords.every(Number.isInteger) || Math.abs(coords[0])>30000000 || Math.abs(coords[2])>30000000 || coords[1]<-64 || coords[1]>320) throw new Error('Coordonnées invalides.');
-    commandBot(`/tp ${current.username} ${coords.join(' ')}`); return `Téléportation demandée vers ${coords.join(' ')}.`;
+    await commandBot(`/tp ${current.username} ${coords.join(' ')}`); return `Téléportation demandée vers ${coords.join(' ')}.`;
   }
   throw new Error('Action Minecraft inconnue.');
 }
