@@ -45,7 +45,7 @@ app.post('/api/server/config', requireAdmin, (req,res) => {
   try {
     if (getBotStatus().connected || getBotStatus().state === 'connecting') throw new Error('Déconnecte le bot avant de changer de serveur.');
     const server=setServerTarget(req.body?.host,req.body?.port);
-    res.json({ok:true,message:\`Serveur cible enregistré : \${server.host}:\${server.port}\`,server});
+    res.json({ok:true,message:`Serveur cible enregistré : ${server.host}:${server.port}`,server});
   } catch(error) { res.status(400).json({ok:false,error:error.message}); }
 });
 app.post('/api/bot/connect', requireAdmin, async (_req,res) => {
@@ -84,6 +84,6 @@ app.post('/api/chat', requireAdmin, async (req,res) => {
 app.get('/health',(_req,res)=>res.json({ok:true,service:'Arkadium AI'}));
 app.listen(PORT,HOST,()=>{
   const server=getServerTarget();
-  console.log(\`Arkadium AI disponible sur le port \${PORT}\`);
-  console.log(\`Minecraft cible : \${server.host}:\${server.port}\`);
+  console.log(`Arkadium AI disponible sur le port ${PORT}`);
+  console.log(`Minecraft cible : ${server.host}:${server.port}`);
 });
