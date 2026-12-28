@@ -22,7 +22,7 @@ const cooldowns = new Map();
 
 function getServerTarget() { return { ...serverTarget }; }
 function setServerTarget(host, port) {
-  const cleanHost = String(host || '').trim().replace(/^\\[|\\]$/g, '');
+  const cleanHost = String(host || '').trim().replace(/^\[|\]$/g, '');
   const cleanPort = Number(port);
   if (!/^(?=.{1,253}$)[a-zA-Z0-9.-]+$/.test(cleanHost) || cleanHost.startsWith('.') || cleanHost.endsWith('.')) {
     throw new Error('Adresse invalide. Utilise une IP ou un nom de domaine.');
@@ -55,9 +55,9 @@ function followPlayer(playerName) {
   const targetName = String(playerName || '').trim();
   if (!targetName) throw new Error('Indique le pseudo du joueur à suivre.');
   const player = current.players[targetName];
-  if (!player?.entity) throw new Error(\`Je ne vois pas le joueur "\${targetName}". Il doit être connecté et proche.\`);
+  if (!player?.entity) throw new Error(`Je ne vois pas le joueur "${targetName}". Il doit être connecté et proche.`);
   current.pathfinder.setGoal(new goals.GoalFollow(player.entity, 2), true);
-  return \`Je suis maintenant \${targetName}.\`;
+  return `Je suis maintenant ${targetName}.`;
 }
 function gotoPosition(x, y, z) {
   const current = requireReadyBot();
@@ -66,7 +66,7 @@ function gotoPosition(x, y, z) {
   if (coords.some(value => Math.abs(value) > 30000000) || coords[1] < -64 || coords[1] > 320) throw new Error('Coordonnées hors limites.');
   const [targetX, targetY, targetZ] = coords.map(Math.floor);
   current.pathfinder.setGoal(new goals.GoalNear(targetX, targetY, targetZ, 1));
-  return \`Je me dirige vers X:\${targetX} Y:\${targetY} Z:\${targetZ}.\`;
+  return `Je me dirige vers X:${targetX} Y:${targetY} Z:${targetZ}.`;
 }
 function stopBot() {
   if (bot) {
@@ -106,14 +106,14 @@ async function buildHouse(args = {}) {
   if (!BLOCKS.has(material)) throw new Error('Matériau non autorisé pour cette construction.');
   const x2=p.x+width-1, z2=p.z+depth-1, y2=p.y+height-1;
   const commands = [
-    \`/fill \${p.x} \${p.y} \${p.z} \${x2} \${p.y} \${z2} \${material}\`,
-    \`/fill \${p.x} \${p.y+1} \${p.z} \${x2} \${y2-1} \${z2} \${material} hollow\`,
-    \`/fill \${p.x} \${y2} \${p.z} \${x2} \${y2} \${z2} minecraft:stone_bricks\`,
-    \`/fill \${p.x+Math.floor(width/2)} \${p.y+1} \${p.z} \${p.x+Math.floor(width/2)} \${p.y+2} \${p.z} minecraft:air\`,
-    \`/fill \${p.x+1} \${p.y+2} \${p.z} \${p.x+2} \${p.y+3} \${p.z} minecraft:glass\`
+    `/fill ${p.x} ${p.y} ${p.z} ${x2} ${p.y} ${z2} ${material}`,
+    `/fill ${p.x} ${p.y+1} ${p.z} ${x2} ${y2-1} ${z2} ${material} hollow`,
+    `/fill ${p.x} ${y2} ${p.z} ${x2} ${y2} ${z2} minecraft:stone_bricks`,
+    `/fill ${p.x+Math.floor(width/2)} ${p.y+1} ${p.z} ${p.x+Math.floor(width/2)} ${p.y+2} ${p.z} minecraft:air`,
+    `/fill ${p.x+1} ${p.y+2} ${p.z} ${p.x+2} ${p.y+3} ${p.z} minecraft:glass`
   ];
   for (const command of commands) { commandBot(command); await delay(350); }
-  return \`Maison construite près de X:\${p.x} Y:\${p.y} Z:\${p.z} (\${width}×\${depth}×\${height}).\`;
+  return `Maison construite près de X:${p.x} Y:${p.y} Z:${p.z} (${width}×${depth}×${height}).`;
 }
 async function fillArea(args = {}) {
   const p1=[args.x1,args.y1,args.z1].map(Number), p2=[args.x2,args.y2,args.z2].map(Number);
@@ -123,8 +123,8 @@ async function fillArea(args = {}) {
   if (Math.min(p1[1],p2[1]) < -64 || Math.max(p1[1],p2[1]) > 320 || Math.abs(p1[0])>30000000 || Math.abs(p2[0])>30000000 || Math.abs(p1[2])>30000000 || Math.abs(p2[2])>30000000) throw new Error('Coordonnées hors limites.');
   const block=String(args.block || 'minecraft:stone_bricks');
   if (!BLOCKS.has(block)) throw new Error('Ce bloc n’est pas dans la liste autorisée.');
-  commandBot(\`/fill \${p1.join(' ')} \${p2.join(' ')} \${block}\`);
-  return \`Zone remplie avec \${block} (\${sizes.join('×')} blocs maximum).\`;
+  commandBot(`/fill ${p1.join(' ')} ${p2.join(' ')} ${block}`);
+  return `Zone remplie avec ${block} (${sizes.join('×')} blocs maximum).`;
 }
 async function executeMinecraftAction(name, args = {}) {
   const current = requireReadyBot();
@@ -133,35 +133,35 @@ async function executeMinecraftAction(name, args = {}) {
   if (name === 'minecraft_give_effect') {
     const player=String(args.player || '').trim(), effect=String(args.effect || ''), seconds=Math.max(1,Math.min(3600,Number(args.seconds)||60)), level=Math.max(0,Math.min(4,Number(args.level)||0));
     if (!/^[A-Za-z0-9_]{1,16}$/.test(player) || !EFFECTS.has(effect)) throw new Error('Joueur ou effet non autorisé.');
-    commandBot(\`/effect give \${player} minecraft:\${effect} \${seconds} \${level} true\`);
-    return \`Effet \${effect} niveau \${level+1} appliqué à \${player} pendant \${seconds} secondes.\`;
+    commandBot(`/effect give ${player} minecraft:${effect} ${seconds} ${level} true`);
+    return `Effet ${effect} niveau ${level+1} appliqué à ${player} pendant ${seconds} secondes.`;
   }
   if (name === 'minecraft_set_gamemode') {
     const player=String(args.player || '').trim(), mode=String(args.mode || '');
     if (!/^[A-Za-z0-9_]{1,16}$/.test(player) || !MODES.has(mode)) throw new Error('Joueur ou mode invalide.');
-    commandBot(\`/gamemode \${mode} \${player}\`); return \`\${player} est maintenant en mode \${mode}.\`;
+    commandBot(`/gamemode ${mode} ${player}`); return `${player} est maintenant en mode ${mode}.`;
   }
   if (name === 'minecraft_summon') {
     const entity=String(args.entity || '');
     if (!ENTITIES.has(entity)) throw new Error('Cette entité n’est pas autorisée.');
     const p=current.entity.position;
-    commandBot(\`/summon minecraft:\${entity} \${Math.floor(p.x)} \${Math.floor(p.y)} \${Math.floor(p.z)}\`);
-    return \`Un(e) \${entity} a été invoqué(e) près du bot.\`;
+    commandBot(`/summon minecraft:${entity} ${Math.floor(p.x)} ${Math.floor(p.y)} ${Math.floor(p.z)}`);
+    return `Un(e) ${entity} a été invoqué(e) près du bot.`;
   }
   if (name === 'minecraft_set_time') {
     const time=args.time === 'night' ? 'night' : args.time === 'noon' ? 'noon' : 'day';
-    commandBot(\`/time set \${time}\`); return \`Heure réglée sur \${time}.\`;
+    commandBot(`/time set ${time}`); return `Heure réglée sur ${time}.`;
   }
   if (name === 'minecraft_set_weather') {
     const weather=String(args.weather || '');
     if (!['clear','rain','thunder'].includes(weather)) throw new Error('Météo invalide.');
-    commandBot(\`/weather \${weather} 600\`); return \`Météo réglée sur \${weather}.\`;
+    commandBot(`/weather ${weather} 600`); return `Météo réglée sur ${weather}.`;
   }
   if (name === 'minecraft_teleport_bot') {
     const {x,y,z}=args;
     const coords=[x,y,z].map(Number);
     if (!coords.every(Number.isInteger) || Math.abs(coords[0])>30000000 || Math.abs(coords[2])>30000000 || coords[1]<-64 || coords[1]>320) throw new Error('Coordonnées invalides.');
-    commandBot(\`/tp \${current.username} \${coords.join(' ')}\`); return \`Téléportation demandée vers \${coords.join(' ')}.\`;
+    commandBot(`/tp ${current.username} ${coords.join(' ')}`); return `Téléportation demandée vers ${coords.join(' ')}.`;
   }
   throw new Error('Action Minecraft inconnue.');
 }
@@ -185,11 +185,11 @@ async function runMinecraftAI(message, history = []) {
   ];
   for (let round=0; round<3; round++) {
     const response=await fetch(process.env.GROQ_API_URL || 'https://api.groq.com/openai/v1/chat/completions',{
-      method:'POST',headers:{Authorization:\`Bearer \${process.env.GROQ_API_KEY}\`,'Content-Type':'application/json'},
+      method:'POST',headers:{Authorization:`Bearer ${process.env.GROQ_API_KEY}`,'Content-Type':'application/json'},
       body:JSON.stringify({model:process.env.GROQ_MODEL || 'openai/gpt-oss-20b',temperature:0.2,max_tokens:500,messages,tools:AI_TOOLS,tool_choice:'auto'})
     });
     const data=await response.json().catch(()=>({}));
-    if (!response.ok) throw new Error(data.error?.message || \`Erreur Groq HTTP \${response.status}\`);
+    if (!response.ok) throw new Error(data.error?.message || `Erreur Groq HTTP ${response.status}`);
     const choice=data.choices?.[0]?.message;
     if (!choice) throw new Error('Réponse IA vide.');
     if (!choice.tool_calls?.length) return choice.content?.trim() || 'Je n’ai pas de réponse.';
@@ -199,7 +199,7 @@ async function runMinecraftAI(message, history = []) {
       try {
         const args=JSON.parse(call.function.arguments || '{}');
         result=await executeMinecraftAction(call.function.name,args);
-      } catch(error) { result=\`Action impossible : \${error.message}\`; }
+      } catch(error) { result=`Action impossible : ${error.message}`; }
       messages.push({role:'tool',tool_call_id:call.id,content:String(result)});
     }
   }
@@ -212,28 +212,28 @@ async function askMinecraftAI(playerName, message) {
     const answer=await runMinecraftAI(message,history);
     history.push({role:'user',content:message},{role:'assistant',content:answer});
     playerHistory.set(playerName,history.slice(-8));
-    sendBotMessage(\`@\${playerName} \${answer}\`.slice(0,250));
+    sendBotMessage(`@${playerName} ${answer}`.slice(0,250));
   } catch(error) {
     console.error('Erreur IA Minecraft:',error.message);
-    if(bot&&state==='connected') sendBotMessage(\`@\${playerName} Je rencontre un problème : \${error.message}\`.slice(0,250));
+    if(bot&&state==='connected') sendBotMessage(`@${playerName} Je rencontre un problème : ${error.message}`.slice(0,250));
   }
 }
 function handlePlayerMessage(username, rawMessage) {
   if (!bot || username===bot.username) return;
   const message=rawMessage.trim(), lower=message.toLowerCase();
   if (lower==='!ia suis-moi'||lower==='!ia suis moi'||lower==='!arkadium suis-moi'||lower==='!arkadium suis moi') {
-    try { followPlayer(username); sendBotMessage(\`@\${username} D'accord, je te suis !\`); } catch(error) { sendBotMessage(\`@\${username} \${error.message}\`); } return;
+    try { followPlayer(username); sendBotMessage(`@${username} D'accord, je te suis !`); } catch(error) { sendBotMessage(`@${username} ${error.message}`); } return;
   }
   if (lower==='!ia stop'||lower==='!ia arrête'||lower==='!arkadium stop'||lower==='!arkadium arrête') {
-    try { stopMovement(); sendBotMessage(\`@\${username} D'accord, je m'arrête.\`); } catch(error) { sendBotMessage(\`@\${username} \${error.message}\`); } return;
+    try { stopMovement(); sendBotMessage(`@${username} D'accord, je m'arrête.`); } catch(error) { sendBotMessage(`@${username} ${error.message}`); } return;
   }
-  const goMatch=lower.match(/^!ia\\s+va\\s+(-?\\d+(?:\\.\\d+)?)\\s+(-?\\d+(?:\\.\\d+)?)\\s+(-?\\d+(?:\\.\\d+)?)$/);
-  if(goMatch) { try { const result=gotoPosition(goMatch[1],goMatch[2],goMatch[3]); sendBotMessage(\`@\${username} \${result}\`); } catch(error) { sendBotMessage(\`@\${username} \${error.message}\`); } return; }
+  const goMatch=lower.match(/^!ia\s+va\s+(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)$/);
+  if(goMatch) { try { const result=gotoPosition(goMatch[1],goMatch[2],goMatch[3]); sendBotMessage(`@${username} ${result}`); } catch(error) { sendBotMessage(`@${username} ${error.message}`); } return; }
   const addressed=lower.startsWith('!ia ')||lower.startsWith('!arkadium ')||lower.includes('arkadiumai')||lower.includes('arkadium ai');
   if(!addressed) return;
   const now=Date.now(); if(now-(cooldowns.get(username)||0)<4500) return; cooldowns.set(username,now);
-  const question=message.replace(/^!ia\\s+/i,'').replace(/^!arkadium\\s+/i,'').trim();
-  if(!question) return sendBotMessage(\`@\${username} Écris !ia suivi de ta demande.\`);
+  const question=message.replace(/^!ia\s+/i,'').replace(/^!arkadium\s+/i,'').trim();
+  if(!question) return sendBotMessage(`@${username} Écris !ia suivi de ta demande.`);
   askMinecraftAI(username,question);
 }
 function startBot() {
@@ -254,8 +254,8 @@ function startBot() {
     };
     instance._client.on('add_resource_pack',acknowledgeResourcePack);
     instance._client.on('resource_pack_send',acknowledgeResourcePack);
-    const timeout=setTimeout(()=>{ if(!settled){settled=true;reject(new Error(\`Connexion expirée vers Minecraft. Vérifie \${host}:\${port}, le démarrage du serveur et la whitelist.\`)); } },25000);
-    instance.once('login',()=>{ state='connected'; lastError=null; if(!settled){settled=true;clearTimeout(timeout);resolve(\`Connexion établie vers \${host}:\${port}.\`); } });
+    const timeout=setTimeout(()=>{ if(!settled){settled=true;reject(new Error(`Connexion expirée vers Minecraft. Vérifie ${host}:${port}, le démarrage du serveur et la whitelist.`)); } },25000);
+    instance.once('login',()=>{ state='connected'; lastError=null; if(!settled){settled=true;clearTimeout(timeout);resolve(`Connexion établie vers ${host}:${port}.`); } });
     instance.once('spawn',()=>{ if(!bot||bot!==instance)return; const movements=new Movements(instance); movements.canDig=false; instance.pathfinder.setMovements(movements); instance.chat('Salut ! Je suis ArkadiumAI. Écris !ia suivi de ta demande pour discuter, construire ou agir.'); });
     instance.on('chat',(player,message)=>handlePlayerMessage(player,message));
     instance.on('kicked',reason=>{ lastError=typeof reason==='string'?reason:JSON.stringify(reason); console.warn('Bot expulsé:',lastError); });
