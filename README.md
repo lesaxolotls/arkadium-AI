@@ -121,3 +121,29 @@ docker compose up -d --build
 ```
 
 **Accès distant :** le Compose fourni publie volontairement le port uniquement sur `127.0.0.1`. Pour connecter un client hébergé ailleurs, déploie Arkadium AI derrière un reverse proxy HTTPS et configure une authentification adaptée. N'expose jamais directement le port sans HTTPS et protection. Ce serveur MCP est une API technique ; sa présence ne connecte pas automatiquement cette conversation ChatGPT. Il faut un client ou une intégration ChatGPT qui accepte les serveurs MCP distants et son mode d'authentification.
+
+
+## Actions Minecraft par langage naturel
+
+Le chat web et les messages adressés au bot dans le jeu peuvent déclencher des actions Minecraft via les outils Groq :
+- Construire une petite maison près du bot (dimensions limitées).
+- Remplir une petite zone avec un bloc autorisé.
+- Donner un effet à un joueur.
+- Changer le mode de jeu d'un joueur.
+- Invoquer quelques entités autorisées.
+- Régler l'heure ou la météo.
+- Téléporter le bot à des coordonnées.
+
+Exemples dans le chat du site : « Construis une maison en pierre près de toi », « Donne résistance à Lesaxolotls pendant 2 minutes », « Mets la nuit ». En jeu, préfixe la demande par `!ia`.
+
+**Important :** le bot doit être OP pour utiliser les commandes de construction et d'administration. Les constructions sont volontairement limitées à de petites zones et à une liste de blocs autorisés. Le bot doit être connecté pour que les actions soient exécutées.
+
+## Choisir l'adresse du serveur depuis le site
+
+Le panneau « Serveur cible » permet de saisir l'IP/le domaine et le port Minecraft, puis de cliquer sur « Enregistrer le serveur ». Il faut déconnecter le bot avant de modifier l'adresse. La cible est sauvegardée dans `server-config.json` sur le serveur et n'est pas publiée dans Git.
+
+## Sécurité du tableau de bord
+
+Les actions web et le chat IA sont protégés par `ADMIN_TOKEN`. Configure une valeur longue et aléatoire dans les variables d'environnement de ton hébergement (Render : Environment) ou dans ton fichier `.env`. Sur le site, saisis cette valeur dans « Code administrateur » puis clique sur « Enregistrer le code sur ce navigateur ». Ne mets jamais ce code dans GitHub ni dans le code HTML. Si `ADMIN_TOKEN` est absent, les actions web restent bloquées.
+
+Pour un déploiement public, utilise HTTPS et ne partage pas le code administrateur.
