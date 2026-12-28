@@ -147,3 +147,26 @@ Le panneau « Serveur cible » permet de saisir l'IP/le domaine et le port Minec
 Les actions web et le chat IA sont protégés par `ADMIN_TOKEN`. Configure une valeur longue et aléatoire dans les variables d'environnement de ton hébergement (Render : Environment) ou dans ton fichier `.env`. Sur le site, saisis cette valeur dans « Code administrateur » puis clique sur « Enregistrer le code sur ce navigateur ». Ne mets jamais ce code dans GitHub ni dans le code HTML. Si `ADMIN_TOKEN` est absent, les actions web restent bloquées.
 
 Pour un déploiement public, utilise HTTPS et ne partage pas le code administrateur.
+
+
+## Connexion directe à la console Minecraft (RCON)
+
+Arkadium AI peut exécuter les commandes d'administration via RCON, directement auprès de la console du serveur, au lieu de les envoyer comme messages de chat Mineflayer.
+
+Sur un serveur Paper/Spigot que tu administres, active RCON dans `server.properties` :
+
+```properties
+enable-rcon=true
+rcon.port=25575
+rcon.password=REMPLACE_PAR_UN_SECRET_LONG
+```
+
+Redémarre le serveur après modification. Configure ensuite les variables suivantes dans le fichier `.env` ou dans les variables secrètes de l'hébergeur :
+
+```env
+RCON_HOST=adresse-du-serveur
+RCON_PORT=25575
+RCON_PASSWORD=le_meme_secret
+```
+
+Si `RCON_PASSWORD` est renseigné, les commandes d'action Minecraft passent par RCON. Sinon, le bot conserve son ancien fonctionnement Mineflayer. N'expose jamais le port RCON publiquement sans filtrage réseau/VPN : utilise un mot de passe long et autorise uniquement l'adresse IP d'Arkadium AI.
