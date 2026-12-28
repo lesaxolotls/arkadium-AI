@@ -4,13 +4,43 @@ const path = require('path');
 const mineflayer = require('mineflayer');
 const { pathfinder, Movements, goals } = require('mineflayer-pathfinder');
 
-const CONFIG_FILE = path.join(__dirname, 'server-config.json');
+const net = require('node:net');
+const { domainToASCII } = require('node:url');
+const CONFIG_FILE = process.env.MC_CONFIG_FILE || path.join(__dirname, 'server-config.json');
+
+function normalizeServerTarget(host, port) {
+  let cleanHost = String(host ?? '').trim();
+  const rawPort = String(port ?? '').trim();
+  if (!cleanHost) throw new Error('Indique l’adresse IP ou le nom de domaine du serveur.');
+  if (!/^\d+$/.test(rawPort)) throw new Error('Le port doit être un nombre entier entre 1 et 65535.');
+  const cleanPort = Number(rawPort);
+  if (!Number.isInteger(cleanPort) || cleanPort < 1 || cleanPort > 65535) {
+    throw new Error('Le port doit être compris entre 1 et 65535.');
+  }
+  if (cleanHost.startsWith('[') && cleanHost.endsWith(']')) cleanHost = cleanHost.slice(1, -1);
+  if (net.isIP(cleanHost) === 6 || net.isIP(cleanHost) === 4) return { host: cleanHost, port: cleanPort };
+  if (/^[\d.]+$/.test(cleanHost)) throw new Error('Cette adresse IPv4 est invalide.');
+
+  cleanHost = domainToASCII(cleanHost.replace(/\.$/, '')).toLowerCase();
+  if (!cleanHost || cleanHost.length > 253) throw new Error('Nom de domaine invalide.');
+  const labels = cleanHost.split('.');
+  if (labels.some(label => !label || label.length > 63 ||
+    !/^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/.test(label))) {
+    throw new Error('Adresse invalide. Utilise une IPv4, une IPv6 ou un nom de domaine valide.');
+  }
+  return { host: cleanHost, port: cleanPort };
+}
+
 function loadServerTarget() {
   try {
     const saved = JSON.parse(fs.readFileSync(CONFIG_FILE, 'utf8'));
-    return { host: saved.host, port: Number(saved.port) };
+    return normalizeServerTarget(saved.host, saved.port);
   } catch {
-    return { host: process.env.MC_HOST || '91.197.6.16', port: Number(process.env.MC_PORT || 22099) };
+    try {
+      return normalizeServerTarget(process.env.MC_HOST || '91.197.6.16', process.env.MC_PORT || '22099');
+    } catch {
+      return { host: '91.197.6.16', port: 22099 };
+    }
   }
 }
 let serverTarget = loadServerTarget();
@@ -22,15 +52,12 @@ const cooldowns = new Map();
 
 function getServerTarget() { return { ...serverTarget }; }
 function setServerTarget(host, port) {
-  const cleanHost = String(host || '').trim().replace(/^\[|\]$/g, '');
-  const cleanPort = Number(port);
-  if (!/^(?=.{1,253}$)[a-zA-Z0-9.-]+$/.test(cleanHost) || cleanHost.startsWith('.') || cleanHost.endsWith('.')) {
-    throw new Error('Adresse invalide. Utilise une IP ou un nom de domaine.');
+  const nextTarget = normalizeServerTarget(host, port);
+  if (bot && ['connecting', 'connected'].includes(state)) {
+    throw new Error('Déconnecte le bot avant de changer de serveur.');
   }
-  if (!Number.isInteger(cleanPort) || cleanPort < 1 || cleanPort > 65535) throw new Error('Le port doit être compris entre 1 et 65535.');
-  if (bot && ['connecting', 'connected'].includes(state)) throw new Error('Déconnecte le bot avant de changer de serveur.');
-  serverTarget = { host: cleanHost, port: cleanPort };
-  fs.writeFileSync(CONFIG_FILE, JSON.stringify(serverTarget, null, 2), { mode: 0o600 });
+  fs.writeFileSync(CONFIG_FILE, JSON.stringify(nextTarget, null, 2), { mode: 0o600 });
+  serverTarget = nextTarget;
   return getServerTarget();
 }
 
