@@ -134,7 +134,7 @@ Le chat web et les messages adressés au bot dans le jeu peuvent déclencher des
 - Régler l'heure ou la météo.
 - Téléporter le bot à des coordonnées.
 
-Exemples dans le chat du site : « Construis une maison en pierre près de toi », « Donne résistance à Lesaxolotls pendant 2 minutes », « Mets la nuit ». En jeu, préfixe la demande par `!ia`.
+Exemples dans le chat du site : « Construis une maison en pierre près de toi », « Donne résistance à Lesaxolotls pendant 2 minutes », « Mets la nuit ». En jeu, préfixe la demande par `!ia`. Par défaut, seul `Lesaxolotls` peut déclencher des actions depuis le chat ; modifie `MC_ADMIN_PLAYERS` (pseudos séparés par des virgules) pour autoriser d'autres administrateurs.
 
 **Important :** le bot doit être OP pour utiliser les commandes de construction et d'administration. Les constructions sont volontairement limitées à de petites zones et à une liste de blocs autorisés. Le bot doit être connecté pour que les actions soient exécutées.
 
