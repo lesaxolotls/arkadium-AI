@@ -32,7 +32,7 @@ async function refreshStatus(){
     serverHost.value=serverHost.value||data.server.host;serverPort.value=serverPort.value||data.server.port;
     $('serverAddress').textContent=data.server.host+':'+data.server.port;
     aiStatus.textContent=!data.aiConfigured?'Clé Groq à configurer':!data.adminConfigured?'Configure ADMIN_TOKEN dans les variables du site':token()?'IA prête • commandes protégées':'Entre le code administrateur';
-    if(data.bot.position){const p=data.bot.position;botPosition.textContent=\`X \${p.x} · Y \${p.y} · Z \${p.z}\`;}else botPosition.textContent='Inconnue';
+    if(data.bot.position){const p=data.bot.position;botPosition.textContent=`X ${p.x} · Y ${p.y} · Z ${p.z}`;}else botPosition.textContent='Inconnue';
     const ready=connected&&Boolean(data.bot.position);
     followBtn.disabled=!ready;goBtn.disabled=!ready;stopMoveBtn.disabled=!ready;sendServerMessageBtn.disabled=!connected;
     if(data.bot.error&&!connected)botState.title=data.bot.error;
