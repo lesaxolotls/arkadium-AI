@@ -3,6 +3,7 @@ node_modules
 .env
 .env.*
 !.env.example
+server-config.json
 *.log
 .mc-auth
 .minecraft

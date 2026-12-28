@@ -4,5 +4,6 @@ node_modules/
 !.env.example
 .mc-auth/
 .minecraft/
+server-config.json
 *.log
 .DS_Store
